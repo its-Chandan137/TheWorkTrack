@@ -3,25 +3,91 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7fb;
+  --foreground: #172033;
+  --surface: #ffffff;
+  --surface-muted: #f1f4f8;
+  --border: #dbe3ee;
+  --muted: #5f6f85;
+  --accent: #2f6fed;
+  --accent-foreground: #ffffff;
+  --danger: #dc4a4a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #0f1520;
+  --foreground: #e7edf6;
+  --surface: #161d2b;
+  --surface-muted: #1c2535;
+  --border: #2a3548;
+  --muted: #9aa8bd;
+  --accent: #5b93ff;
+  --accent-foreground: #0f1520;
+  --danger: #f06a6a;
+}
+
+* {
+  border-color: var(--border);
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  min-height: 100vh;
+}
+
+@layer base {
+  h1, h2, h3, h4 {
+    letter-spacing: -0.01em;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Markdown content */
+.markdown {
+  line-height: 1.7;
+  color: var(--foreground);
+}
+.markdown p + p { margin-top: 0.75rem; }
+.markdown ul, .markdown ol { margin: 0.5rem 0 0.75rem 1.25rem; }
+.markdown ul { list-style: disc; }
+.markdown ol { list-style: decimal; }
+.markdown li + li { margin-top: 0.25rem; }
+.markdown code {
+  background: var(--surface-muted);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+}
+.markdown pre {
+  background: #111827;
+  color: #e5edf7;
+  padding: 0.9rem 1rem;
+  border-radius: 0.6rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.dark .markdown pre {
+  background: #0b101a;
+  border: 1px solid var(--border);
+}
+.markdown pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.markdown a { color: var(--accent); text-decoration: underline; }
+.markdown h1, .markdown h2, .markdown h3 { margin: 1rem 0 0.5rem; font-weight: 650; }
+.markdown blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 0.9rem;
+  color: var(--muted);
+  margin: 0.75rem 0;
 }
