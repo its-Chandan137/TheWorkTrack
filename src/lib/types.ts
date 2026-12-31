@@ -1,6 +1,7 @@
 export type Role = "admin" | "developer" | "reader";
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type TaskPriority = "low" | "medium" | "high";
+export type TaskTrack = "developer" | "devops";
 
 export interface Profile {
   id: string;
@@ -39,6 +40,7 @@ export interface Task {
   due_date: string | null;
   assignee_id: string | null;
   sections: TaskSection[];
+  track: TaskTrack;
   created_by: string | null;
   created_at: string;
   assignee?: Pick<Profile, "id" | "display_name" | "email"> | null;

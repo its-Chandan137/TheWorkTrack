@@ -10,10 +10,11 @@ export default async function NewTaskPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; track?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
+  const track = sp.track === "devops" ? "devops" : "developer";
   const { supabase, profile } = await requireUser();
   if (!canManage(profile.role)) redirect(`/projects/${id}`);
 
@@ -28,12 +29,12 @@ export default async function NewTaskPage({
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <Link href={`/projects/${id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <Link href={`/projects/${id}?track=${track}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
           <ArrowLeft size={15} />
           Back to {project.name}
         </Link>
         <h1 className="mt-3 text-2xl font-semibold text-foreground">New task</h1>
-        <p className="mt-1 text-sm text-muted">Create a task manually. You can also <Link href={`/projects/${id}/tasks/import`} className="text-accent hover:underline">import from JSON</Link>.</p>
+        <p className="mt-1 text-sm text-muted">Create a task manually in the <span className="font-medium text-foreground">{track === "devops" ? "DevOps" : "Developer"}</span> tab. You can also <Link href={`/projects/${id}/tasks/import?track=${track}`} className="text-accent hover:underline">import from JSON</Link>.</p>
       </div>
 
       {sp.error && (
@@ -47,6 +48,7 @@ export default async function NewTaskPage({
         projectId={project.id}
         members={(members ?? []) as { id: string; display_name: string | null; email: string }[]}
         submitLabel="Create task"
+        initialTrack={track}
       />
     </div>
   );

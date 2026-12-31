@@ -1,13 +1,20 @@
 import { requireUser } from "@/lib/auth";
-import { NavBar } from "@/components/nav-bar";
+import { AppShell } from "@/components/app-shell";
+import { ToastProvider } from "@/components/toast";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { profile } = await requireUser();
+  const { supabase, profile } = await requireUser();
+
+  const { data: projects } = await supabase
+    .from("projects")
+    .select("id, name")
+    .order("name");
 
   return (
-    <div className="min-h-screen bg-background">
-      <NavBar profile={profile} />
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6">{children}</main>
-    </div>
+    <ToastProvider>
+      <AppShell profile={profile} projects={(projects ?? []) as { id: string; name: string }[]}>
+        {children}
+      </AppShell>
+    </ToastProvider>
   );
 }
