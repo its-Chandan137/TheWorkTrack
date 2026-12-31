@@ -13,12 +13,15 @@ type ProjectOption = { id: string; name: string };
 export function TaskImportClient({
   projects,
   initialProjectId,
+  initialTrack = "developer",
 }: {
   projects: ProjectOption[];
   initialProjectId: string;
+  initialTrack?: "developer" | "devops";
 }) {
   const router = useRouter();
   const [projectId, setProjectId] = useState(initialProjectId);
+  const [track, setTrack] = useState<"developer" | "devops">(initialTrack);
   const [jsonText, setJsonText] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [preview, setPreview] = useState<TaskImport[] | null>(null);
@@ -73,21 +76,20 @@ export function TaskImportClient({
     setPreview(result.tasks);
 
     startTransition(async () => {
-      const response = await importTasks({ projectId, tasks: result.tasks });
+      const response = await importTasks({ projectId, track, tasks: result.tasks });
       if (!response.ok) {
         setSaveError(response.error);
         return;
       }
       setSaveSuccess(
-        `${response.count} ${response.count === 1 ? "task" : "tasks"} imported successfully.`
+        `${response.count} ${response.count === 1 ? "task" : "tasks"} imported to ${track === "devops" ? "DevOps" : "Developer"}.`
       );
       setJsonText("");
       setPreview(null);
-      // Give the user a moment to see success, then go to project.
       setTimeout(() => {
-        router.push(`/projects/${projectId}`);
+        router.push(`/projects/${projectId}?track=${track}`);
         router.refresh();
-      }, 800);
+      }, 700);
     });
   }
 
@@ -103,23 +105,39 @@ export function TaskImportClient({
     <div className="grid gap-6 lg:grid-cols-5">
       <div className="lg:col-span-3 space-y-5">
         <div className="rounded-2xl border border-border bg-surface p-5 shadow-soft space-y-5">
-          <div>
-            <label htmlFor="project" className="block text-sm font-medium text-foreground mb-1.5">
-              Project <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="project"
-              value={projectId}
-              onChange={(e) => setProjectId(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
-            >
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-muted">The imported task(s) will be added to this project.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="project" className="block text-sm font-medium text-foreground mb-1.5">
+                Project <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="project"
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+              >
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="track" className="block text-sm font-medium text-foreground mb-1.5">
+                Tab / track <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="track"
+                value={track}
+                onChange={(e) => setTrack(e.target.value === "devops" ? "devops" : "developer")}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+              >
+                <option value="developer">Developer</option>
+                <option value="devops">DevOps</option>
+              </select>
+            </div>
+            <p className="sm:col-span-2 -mt-2 text-xs text-muted">Imported task(s) go to the selected project and tab. You can change this before saving.</p>
           </div>
 
           <div>

@@ -88,12 +88,11 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.role is distinct from old.role then
-    -- Only admins can change roles.
+  -- auth.uid() is null in the SQL Editor, so allow it there
+  if new.role is distinct from old.role and auth.uid() is not null then
     if not public.is_admin() then
       raise exception 'Only admins can change roles.';
     end if;
-    -- No one can change their own role (including admins).
     if auth.uid() = old.id then
       raise exception 'You cannot change your own role.';
     end if;

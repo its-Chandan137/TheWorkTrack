@@ -6,10 +6,14 @@ import { TaskImportClient } from "./task-import-client";
 
 export default async function ImportTaskPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ track?: string }>;
 }) {
   const { id } = await params;
+  const sp = await searchParams;
+  const initialTrack = sp.track === "devops" ? "devops" : "developer";
   const { supabase, profile } = await requireUser();
   if (!canManage(profile.role)) redirect(`/projects/${id}`);
 
@@ -24,19 +28,20 @@ export default async function ImportTaskPage({
   return (
     <div className="max-w-5xl space-y-6">
       <div>
-        <Link href={`/projects/${id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <Link href={`/projects/${id}?track=${initialTrack}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
           <ArrowLeft size={15} />
           Back to {project.name}
         </Link>
         <h1 className="mt-3 text-2xl font-semibold text-foreground">Add task from JSON</h1>
         <p className="mt-1 text-sm text-muted">
-          Choose a project, paste task JSON, validate it, preview the result, then save.
+          Choose a project, pick a tab (Developer/DevOps), paste task JSON, validate it, preview, then save.
         </p>
       </div>
 
       <TaskImportClient
         projects={(projects ?? []) as { id: string; name: string }[]}
         initialProjectId={project.id}
+        initialTrack={initialTrack}
       />
     </div>
   );

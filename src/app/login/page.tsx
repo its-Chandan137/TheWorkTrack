@@ -1,13 +1,89 @@
-import Link from "next/link";
-import { login } from "./actions";
-import { ThemeToggle } from "@/components/theme-toggle";
+"use client";
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string; message?: string; next?: string }>;
-}) {
-  const params = await searchParams;
+import Link from "next/link";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { createClient } from "@/lib/supabase/client";
+
+const TEST_USER = {
+  KycVerified: "approved",
+  _id: "69df654837b1798cf49673a5",
+  address: "1-76/mainRoad",
+  canRetry: true,
+  city: "Hyderabad",
+  coinsFeatureEnabled: true,
+  country: "India",
+  dateOfBirth: "12-04-2001",
+  email: "sri@mailinator.com",
+  hasInvested: true,
+  hasUsedOnePercentOffer: true,
+  id: "69df654837b1798cf49673a5",
+  isActive: true,
+  isDocumentsUploaded: true,
+  isPIN: true,
+  kycComments: "",
+  kycverified: "approved",
+  loginTime: "2026-12-29T07:14:27.543Z",
+  logoutTime: "2026-12-29T09:44:14.261Z",
+  maxVerificationAttempts: 2,
+  message: "success",
+  name: "Sri",
+  pan: "XCVBN3215P",
+  panNumber: "XCVBN3215P",
+  phone: "9991119999",
+  pinFeatureEnabled: true,
+  pin_enabled: true,
+  pincode: "500072",
+  referralEnabled: true,
+  role: "user",
+  showWishList: true,
+  state: "Telangana",
+  totalCoins: 1313,
+  userEmail: "sri@mailinator.com",
+  userId: "69df654837b1798cf49673a5",
+  userInvested: true,
+  userPhone: "9991119999",
+  verificationAttemptCount: 0,
+  videoMaxPlayCount: 0,
+  videoPlayCount: 2,
+} as const;
+
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(searchParams.get("error"));
+  const [message] = useState<string | null>(searchParams.get("message"));
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setPending(true);
+
+    const supabase = createClient();
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+
+    if (signInError) {
+      setPending(false);
+      setError(signInError.message);
+      return;
+    }
+
+    // Static test data (local only) as requested.
+    try {
+      localStorage.setItem("user", JSON.stringify(TEST_USER));
+    } catch {
+      // ignore localStorage errors
+    }
+
+    const next = searchParams.get("next") || "/projects";
+    router.push(next.startsWith("/") ? next : "/projects");
+    router.refresh();
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="flex items-center justify-between px-6 py-4">
@@ -26,19 +102,18 @@ export default async function LoginPage({
               <p className="mt-1 text-sm text-muted">Welcome back. Sign in to your workspace.</p>
             </div>
 
-            {params.error && (
+            {error && (
               <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
-                {params.error}
+                {error}
               </div>
             )}
-            {params.message && (
+            {message && (
               <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
-                {params.message}
+                {message}
               </div>
             )}
 
-            <form action={login} className="space-y-4">
-              <input type="hidden" name="next" value={params.next ?? "/projects"} />
+            <form onSubmit={onSubmit} className="space-y-4">
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1.5">
                   Email
@@ -49,6 +124,8 @@ export default async function LoginPage({
                   type="email"
                   required
                   autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
                   placeholder="you@example.com"
                 />
@@ -63,15 +140,18 @@ export default async function LoginPage({
                   type="password"
                   required
                   autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
                   placeholder="Your password"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity"
+                disabled={pending}
+                className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity disabled:opacity-60"
               >
-                Sign in
+                {pending ? "Signing in..." : "Sign in"}
               </button>
             </form>
 
@@ -88,5 +168,13 @@ export default async function LoginPage({
         </div>
       </main>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <LoginForm />
+    </Suspense>
   );
 }

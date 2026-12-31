@@ -10,6 +10,7 @@ type Props = {
   task?: Task;
   members: Pick<Profile, "id" | "display_name" | "email">[];
   submitLabel: string;
+  initialTrack?: "developer" | "devops";
 };
 
 type EditableSection = {
@@ -26,7 +27,8 @@ function toEditableSections(sections: TaskSection[] | undefined): EditableSectio
   }));
 }
 
-export function TaskForm({ action, projectId, task, members, submitLabel }: Props) {
+export function TaskForm({ action, projectId, task, members, submitLabel, initialTrack }: Props) {
+  const trackDefault = task?.track ?? initialTrack ?? "developer";
   const [sections, setSections] = useState<EditableSection[]>(
     toEditableSections(task?.sections)
   );
@@ -108,7 +110,21 @@ export function TaskForm({ action, projectId, task, members, submitLabel }: Prop
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label htmlFor="track" className="block text-sm font-medium text-foreground mb-1.5">
+              Tab
+            </label>
+            <select
+              id="track"
+              name="track"
+              defaultValue={trackDefault}
+              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+            >
+              <option value="developer">Developer</option>
+              <option value="devops">DevOps</option>
+            </select>
+          </div>
           <div>
             <label htmlFor="status" className="block text-sm font-medium text-foreground mb-1.5">
               Status

@@ -26,12 +26,13 @@ export default async function EditTaskPage({
     .select("id, display_name, email")
     .order("display_name");
 
+  const track = task.track === "devops" ? "devops" : "developer";
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <Link href={`/tasks/${id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
+        <Link href={`/projects/${task.project_id}?track=${track}&task=${task.id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
           <ArrowLeft size={15} />
-          Back to task
+          Back to project
         </Link>
         <h1 className="mt-3 text-2xl font-semibold text-foreground">Edit task</h1>
       </div>

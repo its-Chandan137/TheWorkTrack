@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,6 +32,14 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         {children}
+
+        <Script
+          async
+          src="https://leadpilotgrowth.com/widget.js"
+          data-client-id="cf61e780-ecf2-4d5e-b6dc-16aef179baa3"
+          data-api-url="https://leadpilotgrowth.com"
+          data-widget-src="https://leadpilotgrowth.com/widget-dist/widget.js"
+        />
       </body>
     </html>
   );

@@ -7,6 +7,7 @@ import type { TaskImport } from "@/lib/types";
 
 export async function importTasks(input: {
   projectId: string;
+  track?: "developer" | "devops";
   tasks: TaskImport[];
 }): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
   const { supabase, profile } = await requireUser();
@@ -33,6 +34,7 @@ export async function importTasks(input: {
     return { ok: false, error: `Validation failed: ${validated.errors[0]}` };
   }
 
+  const track = input.track === "devops" ? "devops" : "developer";
   const rows = validated.tasks.map((t) => ({
     project_id: projectId,
     title: t.title,
@@ -41,6 +43,7 @@ export async function importTasks(input: {
     due_date: t.due_date ?? null,
     sections: toDbSections(t.sections),
     status: "todo" as const,
+    track,
     created_by: profile.id,
   }));
 
